@@ -1,0 +1,430 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.screen{display:none;padding:1.5rem}
+.screen.active{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-primary);font-size:13px;cursor:pointer;font-family:var(--font-sans)}
+.btn:hover{background:var(--color-background-secondary)}
+.btn.primary{background:var(--color-text-primary);color:var(--color-background-primary);border-color:transparent}
+.btn.primary:hover{opacity:0.85}
+.btn.danger{color:var(--color-text-danger);border-color:var(--color-border-danger)}
+.btn.danger:hover{background:var(--color-background-danger)}
+.btn.sm{padding:5px 10px;font-size:12px}
+label{font-size:12px;color:var(--color-text-secondary);display:block;margin-bottom:4px}
+input[type=text],input[type=password],select{width:100%;padding:8px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans)}
+input:focus,select:focus{outline:2px solid var(--color-border-info);outline-offset:1px}
+.field{margin-bottom:12px}
+.header{display:flex;align-items:center;justify-content:space-between;padding:10px 1.5rem;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary)}
+.nav-title{font-size:14px;font-weight:500}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge.admin{background:#EEEDFE;color:#3C3489}
+.badge.tasker{background:#E1F5EE;color:#085041}
+.badge.pending{background:#FAEEDA;color:#633806}
+.badge.done{background:#EAF3DE;color:#27500A}
+.badge.disabled{background:#F1EFE8;color:#444441}
+.sidebar{display:flex;flex-direction:column;gap:4px;margin-bottom:1.5rem}
+.nav-item{padding:8px 12px;border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;color:var(--color-text-secondary)}
+.nav-item:hover,.nav-item.active{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem}
+.metric-val{font-size:22px;font-weight:500;margin-top:4px}
+.metric-lbl{font-size:12px;color:var(--color-text-secondary)}
+.task-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.task-row:last-child{border-bottom:none}
+.progress-bar{height:6px;border-radius:3px;background:var(--color-background-secondary);margin-top:6px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;background:#1D9E75;transition:width 0.4s}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:1.5rem;width:380px;max-width:95vw}
+.modal-title{font-size:15px;font-weight:500;margin-bottom:1rem}
+.error{color:var(--color-text-danger);font-size:12px;margin-top:6px}
+.success-msg{color:var(--color-text-success);font-size:12px;margin-top:6px}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:1rem 0}
+.layout{display:grid;grid-template-columns:180px 1fr;gap:0;min-height:400px}
+.sidebar-panel{border-right:0.5px solid var(--color-border-tertiary);padding:1rem}
+.content-panel{padding:1.5rem}
+.user-chip{display:flex;align-items:center;gap:8px;padding:8px;border-radius:var(--border-radius-md);background:var(--color-background-secondary);margin-bottom:1rem}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500}
+.av-admin{background:#EEEDFE;color:#3C3489}
+.av-tasker{background:#E1F5EE;color:#085041}
+.section-title{font-size:13px;font-weight:500;margin-bottom:12px;color:var(--color-text-secondary)}
+.file-drop{border:1.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-md);padding:2rem;text-align:center;cursor:pointer;font-size:13px;color:var(--color-text-secondary)}
+.file-drop:hover{border-color:var(--color-border-primary);background:var(--color-background-secondary)}
+.tag-input{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);min-height:40px;cursor:text}
+.radio-group{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.radio-opt{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.info-box{background:var(--color-background-info);border:0.5px solid var(--color-border-info);border-radius:var(--border-radius-md);padding:10px 12px;font-size:12px;color:var(--color-text-info);margin-bottom:12px}
+</style>
+
+<div id="app">
+
+<div id="s-login" class="screen active" style="max-width:360px;margin:3rem auto">
+  <div style="text-align:center;margin-bottom:2rem">
+    <div style="font-size:20px;font-weight:500;margin-bottom:4px">Video Collection System</div>
+    <div style="font-size:13px;color:var(--color-text-secondary)">Sign in to continue</div>
+  </div>
+  <div class="card">
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="login-user" placeholder="Enter username">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="Enter password">
+    </div>
+    <div id="login-err" class="error" style="display:none"></div>
+    <button class="btn primary" style="width:100%;margin-top:8px;justify-content:center" onclick="doLogin()">Sign in</button>
+    <div style="margin-top:12px;font-size:11px;color:var(--color-text-tertiary)">
+      Demo: <strong>admin</strong> / admin123 &nbsp;|&nbsp; <strong>tasker1</strong> / pass123
+    </div>
+  </div>
+</div>
+
+<div id="s-tasker" class="screen">
+  <div class="header" id="tasker-header">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="nav-title">Video Collection System</div>
+      <span class="badge tasker">Tasker</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span id="tasker-name-badge" style="font-size:12px;color:var(--color-text-secondary)"></span>
+      <button class="btn sm" onclick="showSignoutModal('tasker')">Sign out</button>
+    </div>
+  </div>
+  <div class="layout">
+    <div class="sidebar-panel">
+      <div class="nav-item active" onclick="taskerNav('dashboard',this)">Dashboard</div>
+      <div class="nav-item" onclick="taskerNav('settings',this)">Settings</div>
+    </div>
+    <div class="content-panel" id="tasker-content"></div>
+  </div>
+</div>
+
+<div id="s-admin" class="screen">
+  <div class="header">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="nav-title">Video Collection System</div>
+      <span class="badge admin">Admin</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span id="admin-name-badge" style="font-size:12px;color:var(--color-text-secondary)"></span>
+      <button class="btn sm" onclick="showSignoutModal('admin')">Sign out</button>
+    </div>
+  </div>
+  <div class="layout">
+    <div class="sidebar-panel">
+      <div class="nav-item active" onclick="adminNav('dashboard',this)">Dashboard</div>
+      <div class="nav-item" onclick="adminNav('assign',this)">Assign task</div>
+      <div class="nav-item" onclick="adminNav('users',this)">Manage users</div>
+      <div class="nav-item" onclick="adminNav('settings',this)">Settings</div>
+    </div>
+    <div class="content-panel" id="admin-content"></div>
+  </div>
+</div>
+
+</div>
+
+<div id="modal-layer"></div>
+
+<script>
+const USERS = {
+  admin:{role:'admin',display:'Admin User'},
+  tasker1:{role:'tasker',display:'Tasker One',section:'section_1'},
+  tasker2:{role:'tasker',display:'Tasker Two',section:'section_2'}
+};
+const PASSWORDS = {admin:'admin123',tasker1:'pass123',tasker2:'pass123'};
+let ACCOUNTS = {
+  admin:{...USERS.admin,disabled:false},
+  tasker1:{...USERS.tasker1,disabled:false},
+  tasker2:{...USERS.tasker2,disabled:false}
+};
+let TASKS = [
+  {id:1,title:'Drone footage batch A',billable:120,assignTo:'everyone',assignedUsers:['tasker1','tasker2'],uploaded:null,status:'pending'},
+  {id:2,title:'Street interview series',billable:90,assignTo:'specific',assignedUsers:['tasker1'],uploaded:null,status:'pending'},
+  {id:3,title:'Product showcase clips',billable:60,assignTo:'section',assignedUsers:['tasker2'],uploaded:'showcase_final.mp4',status:'done'}
+];
+let currentUser=null,currentRole=null,currentUid=null;
+let taskIdCounter=4;
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function doLogin(){
+  const u=document.getElementById('login-user').value.trim();
+  const p=document.getElementById('login-pass').value;
+  const err=document.getElementById('login-err');
+  if(!USERS[u]){err.style.display='block';err.textContent='Unknown username';return}
+  if(PASSWORDS[u]!==p){err.style.display='block';err.textContent='Incorrect password';return}
+  if(ACCOUNTS[u].disabled){err.style.display='block';err.textContent='Account is disabled. Contact admin.';return}
+  err.style.display='none';
+  currentUid=u;currentUser=ACCOUNTS[u].display;currentRole=ACCOUNTS[u].role;
+  if(currentRole==='admin'){document.getElementById('admin-name-badge').textContent=currentUser;show('s-admin');adminNav('dashboard',document.querySelector('#s-admin .nav-item'))}
+  else{document.getElementById('tasker-name-badge').textContent=currentUser;show('s-tasker');taskerNav('dashboard',document.querySelector('#s-tasker .nav-item'))}
+}
+document.getElementById('login-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
+function taskerNav(view,el){
+  document.querySelectorAll('#s-tasker .nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  const c=document.getElementById('tasker-content');
+  if(view==='dashboard') c.innerHTML=taskerDashHTML();
+  if(view==='settings') c.innerHTML=settingsHTML('tasker');
+}
+function adminNav(view,el){
+  document.querySelectorAll('#s-admin .nav-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  const c=document.getElementById('admin-content');
+  if(view==='dashboard') c.innerHTML=adminDashHTML();
+  if(view==='assign') c.innerHTML=assignTaskHTML();
+  if(view==='users') c.innerHTML=manageUsersHTML();
+  if(view==='settings') c.innerHTML=settingsHTML('admin');
+}
+
+function myTasks(){
+  return TASKS.filter(t=>t.assignedUsers.includes(currentUid));
+}
+
+function taskerDashHTML(){
+  const tasks=myTasks();
+  if(!tasks.length) return '<div class="section-title">Dashboard</div><div style="color:var(--color-text-secondary);font-size:13px">No tasks assigned yet. Check back later.</div>';
+  const rows=tasks.map(t=>`
+  <div class="task-row">
+    <div style="flex:1">
+      <div style="font-size:13px;font-weight:500">${t.title}</div>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">Billable: ${t.billable} min</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${t.uploaded?'100%':'0%'}"></div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-left:12px">
+      <span class="badge ${t.status==='done'?'done':'pending'}">${t.status}</span>
+      ${t.status!=='done'?`<button class="btn sm" onclick="openUpload(${t.id})">Upload</button>`:`<span style="font-size:11px;color:var(--color-text-secondary)">${t.uploaded}</span>`}
+    </div>
+  </div>`).join('');
+  const done=tasks.filter(t=>t.status==='done').length;
+  return `
+  <div class="section-title">My tasks</div>
+  <div class="grid2" style="margin-bottom:1.5rem">
+    <div class="metric"><div class="metric-lbl">Assigned</div><div class="metric-val">${tasks.length}</div></div>
+    <div class="metric"><div class="metric-lbl">Completed</div><div class="metric-val">${done}</div></div>
+  </div>
+  <div class="card">${rows}</div>`;
+}
+
+function openUpload(taskId){
+  const t=TASKS.find(x=>x.id===taskId);
+  showModal(`
+  <div class="modal-title">Upload video — ${t.title}</div>
+  <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">Billable hours: ${Math.floor(t.billable/60)}h ${t.billable%60}m</div>
+  <div class="file-drop" onclick="simulateFilePick(${taskId})">
+    <div style="font-size:20px;margin-bottom:6px">+</div>
+    <div>Click to select video file</div>
+    <div style="font-size:11px;margin-top:4px">MP4, MOV, AVI supported</div>
+  </div>
+  <div id="file-chosen" style="font-size:12px;color:var(--color-text-secondary);margin-top:6px"></div>
+  <div style="display:flex;gap:8px;margin-top:1rem;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" id="confirm-upload-btn" onclick="confirmUpload(${taskId})" disabled>Confirm</button>
+  </div>`);
+}
+
+let pickedFile=null;
+function simulateFilePick(taskId){
+  const names=['video_clip.mp4','footage_raw.mov','recording.avi'];
+  pickedFile=names[Math.floor(Math.random()*names.length)];
+  document.getElementById('file-chosen').textContent='Selected: '+pickedFile;
+  document.getElementById('confirm-upload-btn').removeAttribute('disabled');
+}
+function confirmUpload(taskId){
+  const t=TASKS.find(x=>x.id===taskId);
+  t.uploaded=pickedFile||'video.mp4';t.status='done';
+  closeModal();taskerNav('dashboard',document.querySelector('#s-tasker .nav-item'));
+}
+
+function adminDashHTML(){
+  const total=TASKS.length,done=TASKS.filter(t=>t.status==='done').length,users=Object.keys(ACCOUNTS).filter(k=>ACCOUNTS[k].role==='tasker').length;
+  const rows=TASKS.map(t=>`
+  <div class="task-row">
+    <div style="flex:1">
+      <div style="font-size:13px;font-weight:500">${t.title}</div>
+      <div style="font-size:11px;color:var(--color-text-secondary)">Billable: ${t.billable} min &nbsp;|&nbsp; Assigned to: ${t.assignedUsers.join(', ')}</div>
+    </div>
+    <span class="badge ${t.status==='done'?'done':'pending'}">${t.status}</span>
+  </div>`).join('');
+  return `
+  <div class="section-title">Overview</div>
+  <div class="grid3" style="margin-bottom:1.5rem">
+    <div class="metric"><div class="metric-lbl">Total tasks</div><div class="metric-val">${total}</div></div>
+    <div class="metric"><div class="metric-lbl">Completed</div><div class="metric-val">${done}</div></div>
+    <div class="metric"><div class="metric-lbl">Taskers</div><div class="metric-val">${users}</div></div>
+  </div>
+  <div class="section-title">All tasks</div>
+  <div class="card">${rows||'<div style="font-size:13px;color:var(--color-text-secondary)">No tasks yet.</div>'}</div>`;
+}
+
+function assignTaskHTML(){
+  const taskerOpts=Object.entries(ACCOUNTS).filter(([k,v])=>v.role==='tasker'&&!v.disabled).map(([k,v])=>`<option value="${k}">${v.display} (${k})</option>`).join('');
+  return `
+  <div class="section-title">Assign new task</div>
+  <div class="card" style="max-width:480px">
+    <div class="field"><label>Task title</label><input type="text" id="at-title" placeholder="e.g. Drone footage batch B"></div>
+    <div class="field"><label>Billable minutes</label><input type="text" id="at-billable" placeholder="e.g. 90"></div>
+    <div class="field">
+      <label>Assign to</label>
+      <div class="radio-group">
+        <label class="radio-opt"><input type="radio" name="assign-mode" value="everyone" checked onchange="toggleAssignFields()"> Everyone (all active taskers)</label>
+        <label class="radio-opt"><input type="radio" name="assign-mode" value="section" onchange="toggleAssignFields()"> Multiple sections</label>
+        <label class="radio-opt"><input type="radio" name="assign-mode" value="specific" onchange="toggleAssignFields()"> Specific user</label>
+      </div>
+    </div>
+    <div id="assign-section-field" style="display:none" class="field">
+      <label>Section IDs (comma separated)</label>
+      <input type="text" id="at-sections" placeholder="e.g. section_1, section_2">
+    </div>
+    <div id="assign-specific-field" style="display:none" class="field">
+      <label>Select tasker</label>
+      <select id="at-specific"><option value="">-- choose --</option>${taskerOpts}</select>
+    </div>
+    <div id="assign-msg" style="display:none"></div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn primary" onclick="doAssignTask()">Assign task</button>
+      <button class="btn" onclick="adminNav('dashboard',document.querySelector('#s-admin .nav-item'))">Cancel</button>
+    </div>
+  </div>`;
+}
+
+function toggleAssignFields(){
+  const mode=document.querySelector('input[name="assign-mode"]:checked').value;
+  document.getElementById('assign-section-field').style.display=mode==='section'?'block':'none';
+  document.getElementById('assign-specific-field').style.display=mode==='specific'?'block':'none';
+}
+function doAssignTask(){
+  const title=document.getElementById('at-title').value.trim();
+  const billable=parseInt(document.getElementById('at-billable').value)||60;
+  const mode=document.querySelector('input[name="assign-mode"]:checked').value;
+  if(!title){showInlineMsg('assign-msg','Please enter a task title.','error');return}
+  let assigned=[];
+  if(mode==='everyone'){assigned=Object.keys(ACCOUNTS).filter(k=>ACCOUNTS[k].role==='tasker'&&!ACCOUNTS[k].disabled)}
+  else if(mode==='section'){
+    const secs=document.getElementById('at-sections').value.split(',').map(s=>s.trim());
+    assigned=Object.entries(ACCOUNTS).filter(([k,v])=>v.role==='tasker'&&!v.disabled&&secs.includes(v.section)).map(([k])=>k);
+  }else{
+    const sp=document.getElementById('at-specific').value;
+    if(!sp){showInlineMsg('assign-msg','Please select a user.','error');return}
+    assigned=[sp];
+  }
+  if(!assigned.length){showInlineMsg('assign-msg','No active taskers match criteria.','error');return}
+  TASKS.push({id:taskIdCounter++,title,billable,assignTo:mode,assignedUsers:assigned,uploaded:null,status:'pending'});
+  showInlineMsg('assign-msg',`Task assigned to: ${assigned.join(', ')}!`,'success');
+  setTimeout(()=>adminNav('dashboard',document.querySelector('#s-admin .nav-item')),1200);
+}
+
+function manageUsersHTML(){
+  const taskers=Object.entries(ACCOUNTS).filter(([k,v])=>v.role==='tasker');
+  const rows=taskers.map(([k,v])=>`
+  <div class="task-row">
+    <div>
+      <div style="font-size:13px;font-weight:500">${v.display} <span style="font-size:11px;color:var(--color-text-secondary)">(${k})</span></div>
+      <div style="font-size:11px;color:var(--color-text-secondary)">Section: ${v.section||'—'}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="badge ${v.disabled?'disabled':'tasker'}">${v.disabled?'disabled':'active'}</span>
+      <button class="btn sm ${v.disabled?'':'danger'}" onclick="toggleDisable('${k}')">${v.disabled?'Enable':'Disable'}</button>
+    </div>
+  </div>`).join('');
+  return `
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <div class="section-title" style="margin:0">User management</div>
+    <button class="btn sm primary" onclick="showCreateUser()">+ Create user</button>
+  </div>
+  <div class="card">${rows}</div>`;
+}
+
+function toggleDisable(uid){
+  const v=ACCOUNTS[uid];
+  showModal(`
+  <div class="modal-title">${v.disabled?'Enable':'Disable'} account</div>
+  <div style="font-size:13px;margin-bottom:1rem">${v.disabled?'Re-enable':'Disable'} account for <strong>${v.display}</strong>?</div>
+  <div style="display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="confirmDisable('${uid}')">Confirm</button>
+  </div>`);
+}
+function confirmDisable(uid){ACCOUNTS[uid].disabled=!ACCOUNTS[uid].disabled;closeModal();adminNav('users',null)}
+
+function showCreateUser(){
+  showModal(`
+  <div class="modal-title">Create new user</div>
+  <div class="field"><label>Username</label><input type="text" id="nu-user" placeholder="e.g. tasker3"></div>
+  <div class="field"><label>Display name</label><input type="text" id="nu-display" placeholder="e.g. Tasker Three"></div>
+  <div class="field"><label>Role</label><select id="nu-role"><option value="tasker">Tasker</option><option value="admin">Admin</option></select></div>
+  <div class="field"><label>Password</label><input type="password" id="nu-pass" placeholder="Set password"></div>
+  <div id="cu-msg" style="display:none"></div>
+  <div style="display:flex;gap:8px;margin-top:1rem;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="doCreateUser()">Create</button>
+  </div>`);
+}
+function doCreateUser(){
+  const u=document.getElementById('nu-user').value.trim();
+  const d=document.getElementById('nu-display').value.trim();
+  const r=document.getElementById('nu-role').value;
+  const p=document.getElementById('nu-pass').value;
+  if(!u||!d||!p){showInlineMsg('cu-msg','All fields required.','error');return}
+  if(ACCOUNTS[u]){showInlineMsg('cu-msg','Username already exists.','error');return}
+  ACCOUNTS[u]={role:r,display:d,section:r==='tasker'?'section_new':null,disabled:false};
+  PASSWORDS[u]=p;
+  closeModal();adminNav('users',null);
+}
+
+function settingsHTML(role){
+  return `
+  <div class="section-title">Settings</div>
+  <div class="card" style="max-width:420px">
+    <div style="font-size:13px;font-weight:500;margin-bottom:12px">Change password</div>
+    <div class="field"><label>Old password</label><input type="password" id="pw-old" placeholder="Current password"></div>
+    <div class="field"><label>New password</label><input type="password" id="pw-new" placeholder="New password"></div>
+    <div class="field"><label>Confirm new password</label><input type="password" id="pw-confirm" placeholder="Confirm new password"></div>
+    <div id="pw-msg" style="display:none"></div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn primary" onclick="doChangePw()">Update password</button>
+      <button class="btn" onclick="${role==='admin'?"adminNav('dashboard',document.querySelector('#s-admin .nav-item'))" : "taskerNav('dashboard',document.querySelector('#s-tasker .nav-item'))"}">Cancel</button>
+    </div>
+  </div>`;
+}
+function doChangePw(){
+  const old=document.getElementById('pw-old').value;
+  const nw=document.getElementById('pw-new').value;
+  const cf=document.getElementById('pw-confirm').value;
+  if(PASSWORDS[currentUid]!==old){showInlineMsg('pw-msg','Old password incorrect.','error');return}
+  if(!nw){showInlineMsg('pw-msg','Enter a new password.','error');return}
+  if(nw!==cf){showInlineMsg('pw-msg','Passwords do not match.','error');return}
+  PASSWORDS[currentUid]=nw;
+  showInlineMsg('pw-msg','Password updated successfully!','success');
+}
+
+function showSignoutModal(role){
+  showModal(`
+  <div class="modal-title">Sign out?</div>
+  <div style="font-size:13px;margin-bottom:1rem;color:var(--color-text-secondary)">You will be returned to the login screen.</div>
+  <div style="display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="closeModal()">Cancel</button>
+    <button class="btn primary" onclick="doSignout()">Sign out</button>
+  </div>`);
+}
+function doSignout(){
+  closeModal();currentUser=null;currentRole=null;currentUid=null;
+  document.getElementById('login-user').value='';document.getElementById('login-pass').value='';
+  document.getElementById('login-err').style.display='none';
+  show('s-login');
+}
+
+function showModal(html){
+  const ml=document.getElementById('modal-layer');
+  ml.innerHTML=`<div class="modal-bg" onclick="handleModalBg(event)"><div class="modal">${html}</div></div>`;
+}
+function closeModal(){document.getElementById('modal-layer').innerHTML=''}
+function handleModalBg(e){if(e.target.classList.contains('modal-bg'))closeModal()}
+function showInlineMsg(id,msg,type){
+  const el=document.getElementById(id);
+  el.style.display='block';el.className=type==='error'?'error':'success-msg';el.textContent=msg;
+}
+</script>
